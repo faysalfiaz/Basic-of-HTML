@@ -1,0 +1,51 @@
+<?php
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    $name      = $_POST["user"] ?? "";
+    $email     = $_POST["Usermail"] ?? "";
+    $password  = $_POST["UserPassword"] ?? ""; // In production, use password_hash($password, PASSWORD_DEFAULT)
+    $code      = $_POST["code"] ?? "";
+    $phone     = $_POST["UserPhone"] ?? "";
+    $fullPhone = $code . $phone;
+    $country   = $_POST["country"] ?? "";
+    $gender    = $_POST["Gender"] ?? "Not selected";
+    $dob       = $_POST["dob"] ?? "";
+    $time      = $_POST["time"] ?? "";
+    $color     = $_POST["colors"] ?? "";
+    $vehicles  = isset($_POST["verh"]) ? implode(", ", $_POST["verh"]) : "None";
+    $comment   = $_POST["Comment"] ?? "";
+
+    // File (photo) handling
+    $uploadedFileName = "No photo uploaded";
+    if (isset($_FILES["file"]) && $_FILES["file"]["error"] === UPLOAD_ERR_OK) {
+        $uploadDir = __DIR__ . "/uploads/";
+        if (!is_dir($uploadDir)) {
+            mkdir($uploadDir, 0777, true);
+        }
+        $safeName   = basename($_FILES["file"]["name"]);
+        $targetPath = $uploadDir . $safeName;
+
+        if (move_uploaded_file($_FILES["file"]["tmp_name"], $targetPath)) {
+            $uploadedFileName = $safeName;
+        }
+    }
+
+    // Display output (using htmlspecialchars to prevent XSS)
+    echo "<h2>Submitted Form Data</h2>";
+    echo "Name: " . htmlspecialchars($name) . "<br>";
+    echo "Email: " . htmlspecialchars($email) . "<br>";
+    echo "Password: " . htmlspecialchars($password) . "<br>";
+    echo "Phone: " . htmlspecialchars($fullPhone) . "<br>";
+    echo "Country: " . htmlspecialchars($country) . "<br>";
+    echo "Gender: " . htmlspecialchars($gender) . "<br>";
+    echo "Date of Birth: " . htmlspecialchars($dob) . "<br>";
+    echo "Time: " . htmlspecialchars($time) . "<br>";
+    echo "Color: " . htmlspecialchars($color) . "<br>";
+    echo "Vehicles: " . htmlspecialchars($vehicles) . "<br>";
+    echo "Comment: " . nl2br(htmlspecialchars($comment)) . "<br>";
+    echo "Photo: " . htmlspecialchars($uploadedFileName) . "<br>";
+} else {
+    echo "Form not submitted.";
+}
+?>
+//PHP captured what you typed or selected in the form
+//Then it immediately printed (displayed) the data in the browser.
